@@ -1,0 +1,949 @@
+<html>
+    <head>
+        <title>Final Project: Education</title>
+        <script type="text/javascript" src="https://d3js.org/d3.v7.min.js"></script>
+        <script type="text/javascript" src="https://d3js.org/topojson.v3.min.js"></script>
+        <style>
+        .tooltip {
+            position: absolute;
+            background-color: #ffffff;
+            padding: 5px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+        }
+    </style>
+    </head>
+    <body>
+        <div>
+            <b>Education Data Visualization</b>
+        </div>
+        <div>
+
+        </div>
+        <div><br></div>
+        <div>
+            Set Year:
+            <select id="pcyear">
+                <option value="0">2010</option>
+                <option value="1">2011</option>
+                <option value="2">2012</option>
+                <option value="3">2013</option>
+                <option value="4">2014</option>
+                <option value="5">2015</option>
+                <option value="6">2016</option>
+                <option value="7">2017</option>
+                <option value="8">2018</option>
+                <option value="9">2019</option>
+                <option value="10">2020</option>
+                <option value="11">2021</option>
+            </select>
+        </div>
+        <div id="pcsvg"></div>
+
+        <div>
+            Set State:
+            <select id="lstate">
+                <option value="0">Alabama</option>
+                <option value="1">Alaska</option>
+                <option value="2">Arizona</option>
+                <option value="3">Arkansas</option>
+                <option value="4">California</option>
+                <option value="5">Colorado</option>
+                <option value="6">Connecticut</option>
+                <option value="7">Delaware</option>
+                <option value="8">Florida</option>
+                <option value="9">Georgia</option>
+                <option value="10">Hawaii</option>
+                <option value="11">Idaho</option>
+                <option value="12">Illinois</option>
+                <option value="13">Indiana</option>
+                <option value="14">Iowa</option>
+                <option value="15">Kansas</option>
+                <option value="16">Kentucky</option>
+                <option value="17">Louisiana</option>
+                <option value="18">Maine</option>
+                <option value="19">Maryland</option>
+                <option value="20">Massachusetts</option>
+                <option value="21">Michigan</option>
+                <option value="22">Minnesota</option>
+                <option value="23">Mississippi</option>
+                <option value="24">Missouri</option>
+                <option value="25">Montana</option>
+                <option value="26">Nebraska</option>
+                <option value="27">Nevada</option>
+                <option value="28">New Hampshire</option>
+                <option value="29">New Jersey</option>
+                <option value="30">New Mexico</option>
+                <option value="31">New York</option>
+                <option value="32">North Carolina</option>
+                <option value="33">North Dakota</option>
+                <option value="34">Ohio</option>
+                <option value="35">Oklahoma</option>
+                <option value="36">Oregon</option>
+                <option value="37">Pennsylvania</option>
+                <option value="38">Rhode Island</option>
+                <option value="39">South Carolina</option>
+                <option value="40">South Dakota</option>
+                <option value="41">Tennessee</option>
+                <option value="42">Texas</option>
+                <option value="43">Utah</option>
+                <option value="44">Vermont</option>
+                <option value="45">Virginia</option>
+                <option value="46">Washington</option>
+                <option value="47">West Virginia</option>
+                <option value="48">Wisconsin</option>
+                <option value="49">Wyoming</option>
+            </select>
+        </div>
+        <div id="lsvg"></div>
+        <div><br></div>
+        <div>
+            Set Map Data:
+            <select id="map1year">
+                <option value="0">2010</option>
+                <option value="1">2011</option>
+                <option value="2">2012</option>
+                <option value="3">2013</option>
+                <option value="4">2014</option>
+                <option value="5">2015</option>
+                <option value="6">2016</option>
+                <option value="7">2017</option>
+                <option value="8">2018</option>
+                <option value="9">2019</option>
+                <option value="10">2020</option>
+                <option value="11">2021</option>
+            </select>
+            <select id="map1data">
+                <option value="2">Total Revenue per Student Membership</option>
+                <option value="3">Current Expenditures per Student Membership</option>
+                <option value="4">Daily Attendance per Student Membership</option>
+                <option value="5">High School Graduation (18-24)</option>
+                <option selected value="6">Education Score (25+)</option>
+                <option value="7">Income Score</option>
+            </select>
+            <button id="updatemap1">Update Map</button>
+        </div>
+        <div>
+            <svg id="map1" width="1000" height="400"></svg>
+        </div>
+        
+        <div>
+            Set Map Data:
+            <select id="map2year">
+                <option value="0">2010</option>
+                <option value="1">2011</option>
+                <option value="2">2012</option>
+                <option value="3">2013</option>
+                <option value="4">2014</option>
+                <option value="5">2015</option>
+                <option value="6">2016</option>
+                <option value="7">2017</option>
+                <option value="8">2018</option>
+                <option value="9">2019</option>
+                <option value="10">2020</option>
+                <option value="11">2021</option>
+            </select>
+            <select id="map2data">
+                <option value="2">Total Revenue per Student Membership</option>
+                <option value="3">Current Expenditures per Student Membership</option>
+                <option value="4">Daily Attendance per Student Membership</option>
+                <option value="5">High School Graduation (18-24)</option>
+                <option value="6">Education Score (25+)</option>
+                <option selected value="7">Income Score</option>
+            </select>
+            <button id="updatemap2">Update Map</button>
+        </div>
+        <div>
+            <svg id="map2" width="1000" height="400"></svg>
+        </div>
+
+        <div class="tooltip"></div>
+    </body>
+    <script>
+        //Parallel Coordinate Graph Dimensions
+        var pmargin = {top: 30, right: 10, bottom: 30, left: 0},
+        pwidth = 1200 - pmargin.left - pmargin.right,
+        pheight = 400 - pmargin.top - pmargin.bottom;
+
+        //Define SVGs
+        var pcsvg = d3.select("#pcsvg")
+            .append("svg")
+                .attr("width", pwidth + pmargin.left + pmargin.right)
+                .attr("height", pheight + pmargin.top + pmargin.bottom)
+            .append("g")
+                .attr("transform",
+                    "translate(" + pmargin.left + "," + pmargin.top + ")");;
+        var lsvg = d3.select("#lsvg")
+            .append("svg")
+                .attr("width", pwidth + 800 + pmargin.left + pmargin.right)
+                .attr("height", pheight + pmargin.top + pmargin.bottom)
+            .append("g")
+                .attr("transform",
+                    "translate(" + pmargin.left + "," + pmargin.top + ")");;
+        var map1svg = d3.select("#map1");
+        var map2svg = d3.select("#map2");
+
+        //Basic Data
+        let years = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021];
+        let states = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana",
+                      "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"];
+
+        // 3D Arrays that store the important data from the three datasets for each state over a 12 year period (2010-2021)
+        let education_attainment_data_parsed = [];
+        let education_revenue_data_parsed = [];
+        let income_data_parsed = [];
+
+        // Combine all CSV files into one array
+        let fileNames_Common_Core_Data = years.map(j => "./Datasets/Common_Core_Data/Education_Revenue_" + j + ".csv");
+        let fileNames_Education_Attainment = years.map(j => "./Datasets/Education_Attainment/Education_Attainment_" + j + ".csv");
+        let fileNames_SOI_Tax_Stats = years.map(j => "./Datasets/SOI_Tax_Stats/Tax_Data_" + j + ".csv");
+
+        let fileNames = fileNames_Common_Core_Data.concat(fileNames_Education_Attainment, fileNames_SOI_Tax_Stats);
+
+        // Promise function to synchronically read all the CSV files before processing the data
+        Promise.all(fileNames.map(fileName => d3.csv(fileName))).then(
+            function(data) {
+                
+                let year = 0;
+                let year_yy = 0;
+
+                // Common Core Data (Education Revenue) Parsing
+                let education_revenue_data_year = [];
+                for (let i = 0; i < 12; i++) {
+                    year = i + 2010;
+                    year_yy = year - 2001;
+                        if (year_yy < 10) {
+                            year_yy = "0" + year_yy;
+                        }
+
+                    // I know data.length is better practice for d3.range, but for some reason, it sometimes goes past 50 (for states) unless I hardcode it
+                    education_revenue_data_year = d3.range(0, 50, 1).map(j =>                 
+                                                            [ Number(data[i][j].SURVYEAR),
+                                                              String(data[i][j].STNAME),
+                                                              Number(data[i][j]["MEMBR" + year_yy]), // Total Student Membership from previous year 
+                                                              Number(data[i][j].TR), // Total Revenue
+                                                              Number(data[i][j].TE5), // Current Expenditures
+                                                              Number(data[i][j].ADA) ]); // Average Daily Attendance
+
+                    education_revenue_data_parsed.push(Education_Revenue_Data(education_revenue_data_year));
+                }
+
+                // Education Attainment Data Parsing
+                // This condition is important because Education Attainment CSVs from 2010-2014 are formatted differently from CSVs from 2015-2021
+                // Education Attainment CSVs from 2010-2014 don't have population of education achievement; however, we can estimate it by multiplying the 
+                // The important columns are the "{{STATE}}!!Total!!Estimate" and "{{STATE}}!!Percent!!Estimate"
+                // The nested map loop saves me from manually typing those column names for all 50 states. Insteads, it passess all the state name from the states array for the aformentioned columns
+                let education_attainment_per = [];
+                let education_attainment_pop = [];
+
+                for (let i = 12; i < 24; i++) {
+                    //education_attainment_per = [];
+                    year = i + 2010 - 12;
+
+                    if (year <= 2014) {
+                        // First row of education_attainment_per is population of 18-24 age group and third column is population of 25+ age group; rest are actual percentages of education attainment levels
+                        education_attainment_per = [0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(j =>
+                            states.map(k => 
+                                Number(parseFloat(data[i][j][k+"!!Total!!Estimate"].replaceAll(",", "").replace("%", "")))
+                            )
+                        );
+                        education_attainment_data_parsed.push(Education_Attainment_Data_1(education_attainment_per, year));
+
+                    } else {
+
+                        // First row of education_attainment_pop is population of 18-24 age group and third column is population of 25+ age group
+                        education_attainment_pop = [1, 2, 6, 7, 8, 9, 10, 11, 12, 13].map(j =>
+                            states.map(k => 
+                                Number(parseFloat(data[i][j][k+"!!Total!!Estimate"].replaceAll(",", "")))
+                            )
+                        );
+                        // Percentage of different education attainment groups for each state
+                        education_attainment_per = [2, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(j =>
+                            states.map(k =>
+                                Number(parseFloat(data[i][j][k+"!!Percent!!Estimate"].replace("%", "")))
+                            )
+                        );
+                        education_attainment_data_parsed.push(Education_Attainment_Data_2(education_attainment_pop, education_attainment_per, year));
+                    }
+                }
+
+                // Income Tax Data Parsing
+                let income_data_year = [];
+                for (let i = 24; i < data.length; i++) {
+                    year = i + 2010 - 24;
+                    income_data_year = d3.range(data[i].length).map(j =>
+                                            [ Number(data[i][j].Year),
+                                              String(data[i][j].State),
+                                              Number(data[i][j].Returns_Total),
+                                              Number(data[i][j]["Returns_Pop(<$25K)"]),
+                                              Number(data[i][j]["Returns_Per(<$25K)"]),
+                                              Number(data[i][j]["Returns_Pop($25K-$50K)"]),
+                                              Number(data[i][j]["Returns_Per($25K-$50K)"]),
+                                              Number(data[i][j]["Returns_Pop($50K-$75K)"]),
+                                              Number(data[i][j]["Returns_Per($50K-$75K)"]),
+                                              Number(data[i][j]["Returns_Pop($75K-$100K)"]),
+                                              Number(data[i][j]["Returns_Per($75K-$100K)"]),
+                                              Number(data[i][j]["Returns_Pop($100K-$200K)"]),
+                                              Number(data[i][j]["Returns_Per($100K-$200K)"]),
+                                              Number(data[i][j]["Returns_Pop(>$200K)"]),
+                                              Number(data[i][j]["Returns_Per(>$200K)"]) ]);
+                    income_data_parsed.push(income_data_year);
+                }
+
+                //console.log(education_revenue_data_parsed);
+                //console.log(education_attainment_data_parsed);
+                //console.log(income_data_parsed);
+
+                // 3D Arrays that store the income and education scores for each state over a 12 year period (2010-2021)
+                let education_income_data_scores = [];
+
+                // Calculate the income and education scores
+                let education_income_data_score = [];
+                let education_attainment_array = [];
+                let income_data_array = [];
+
+                for (let i = 0; i < years.length; i++) {
+
+                    education_attainment_data_score = [];
+                    income_data_score = [];
+                    education_income_data_score = [];
+
+                    for (let j = 0; j < states.length; j++) {
+
+                        education_attainment_array = d3.range(7, 20, 2).map(k => education_attainment_data_parsed[i][j][k]);
+                        income_data_array = d3.range(4, 15, 2).map(k => income_data_parsed[i][j][k]);
+
+                        education_income_data_score.push([years[i], states[j], 1.0 - education_attainment_data_parsed[i][j][4], EducationScore(education_attainment_array), IncomeScore(income_data_array)]);
+                    }
+                    education_income_data_scores.push(education_income_data_score);
+                }
+                //console.log(education_income_data_scores);
+
+                // Find stats of important data features to compare feature values among states like min and max and store them in data_features_stats 3D array
+                // The important data features are related to percentages and education revenue or expenses per student population in that state
+                // Also, prepare the data that will be used in Parallel Coordinates as a 3D array called parallel_coordinates_data
+                let data_features_stats = [];
+                let data_features_stats_year = [];
+                let matrix_tran = [];
+
+                let parallel_coordinates_data = [];
+                let parallel_coordinates_data_year = [];
+
+                for (let i = 0; i < years.length; i++) {
+                    data_features_stats_year = [];
+                    matrix_tran = transpose(education_revenue_data_parsed[i]).concat(transpose(education_income_data_scores[i]));
+
+                    // Exclude unwanted features in parallel coordinates graph and data features stats array
+                    matrix_tran.splice(9, 2)
+                    matrix_tran.splice(7, 1);
+                    matrix_tran.splice(5, 1);
+                    matrix_tran.splice(2, 2);
+
+                    parallel_coordinates_data_year = transpose(matrix_tran);
+                    //console.log(parallel_coordinates_data_year);
+                    //console.log(matrix_tran);
+
+                    for (let j = 2; j < matrix_tran.length; j++) {
+                        data_features_stats_year.push([Math.min(...matrix_tran[j]), Math.max(...matrix_tran[j])]);
+                    }
+
+                    data_features_stats.push(data_features_stats_year);
+                    parallel_coordinates_data.push(parallel_coordinates_data_year);
+                }
+                //console.log(data_features_stats);
+                //console.log(parallel_coordinates_data);
+
+                //Names for all features in the parallel coordinates data
+                paranames = ["Total Revenue","Current Expenditures","Daily Attendance","High School Graduation (18-24)","Education Score (25+)","Income Score"];
+
+                //Generate a random color for each state in the parallel coordinate graph
+                statecolors = [];
+                for(i=0;i<50;i++){
+                    statecolors.push(rcolor())
+                }
+
+                //Generate a random color for each feature in the line graph
+                linecolors = [];
+                for(i=0;i<50;i++){
+                    linecolors.push(rcolor())
+                }
+
+                //Initial Functions to Plot Data
+                paracoord(pcsvg,parallel_coordinates_data,paranames,0,pwidth,pheight,statecolors);
+                plotline(lsvg, parallel_coordinates_data, years, 0, pwidth, pheight, linecolors);
+                mapdata(map1svg,parallel_coordinates_data,0,6);
+                mapdata2(map2svg,parallel_coordinates_data,0,7);
+
+                //Update Parallel Coordinate Plot
+                d3.select("#pcyear").on("change", function(d) {
+                    var selectedOption = d3.select(this).property("value");
+                    paracoord(pcsvg,parallel_coordinates_data,paranames,selectedOption,pwidth,pheight,statecolors);
+                });
+
+                //Update Line Plot
+                d3.select("#lstate").on("change", function(d) {
+                    var selectedOption = d3.select(this).property("value");
+                    plotline(lsvg, parallel_coordinates_data, years, selectedOption, pwidth, pheight, linecolors);
+                });
+
+                //Update Map 1 Plot
+                d3.select("#updatemap1").on("click", function(d) {
+                    let dyear = d3.select("#map1year").property("value");
+                    let dval = d3.select("#map1data").property("value");
+                    mapdata(map1svg,parallel_coordinates_data,dyear,dval);
+                });
+
+                //Update Map 2 Plot
+                d3.select("#updatemap2").on("click", function(d) {
+                    let dyear = d3.select("#map2year").property("value");
+                    let dval = d3.select("#map2data").property("value");
+                    mapdata2(map2svg,parallel_coordinates_data,dyear,dval);
+                });
+            }
+        );
+
+        function Education_Revenue_Data(education_revenue_data_year) {
+            let education_revenue_data_year_parsed = [];
+
+            for (let i = 0; i < education_revenue_data_year.length; i++) {
+                education_revenue_data_year_parsed.push([ education_revenue_data_year[i][0], education_revenue_data_year[i][1], education_revenue_data_year[i][2], 
+                                                          education_revenue_data_year[i][3], parseFloat(education_revenue_data_year[i][3])/education_revenue_data_year[i][2],
+                                                          education_revenue_data_year[i][4], parseFloat(education_revenue_data_year[i][4])/education_revenue_data_year[i][2],
+                                                          education_revenue_data_year[i][5], parseFloat(education_revenue_data_year[i][5])/education_revenue_data_year[i][2] ]);
+            }
+
+            return education_revenue_data_year_parsed;
+        }
+
+        // Education Attainment Data from 2010-2014
+        function Education_Attainment_Data_1(education_attainment_per, year) {
+
+            let education_attainment_year = [];
+
+            let education_attainment_pop = [];
+            let education_attainment_pop_state = [];
+            let education_attainment_year_tran = [];
+
+            // Divide percentage data by 100
+            for (let i = 0; i < education_attainment_per.length; i++) {
+
+                if (!(i == 0 || i == 2)) {
+                    for (let j = 0; j < education_attainment_per[0].length; j++) {
+                        education_attainment_per[i][j] = education_attainment_per[i][j] / 100;
+                    }
+                }
+            }
+
+            for (let i = 1; i < education_attainment_per.length; i++) {
+                education_attainment_pop_state = [];
+
+                for (let j = 0; j < states.length; j++) {
+
+                    if (i == 1) {
+                        education_attainment_pop_state.push(parseInt(education_attainment_per[i][j]*education_attainment_per[0][j]));
+                    } else if (i >= 3) {
+                        education_attainment_pop_state.push(parseInt(education_attainment_per[i][j]*education_attainment_per[2][j]));
+                    }
+                }
+
+                if (i != 2) {
+                    education_attainment_pop.push(education_attainment_pop_state);
+                }
+            }
+
+            // Parse the data so education attainment population and percent data is in one 2D array
+            education_attainment_year.push(education_attainment_per[0], education_attainment_pop[0], education_attainment_per[1], education_attainment_per[2]);
+
+            for (let i = 3; i < education_attainment_per.length; i++) {
+                education_attainment_year.push(education_attainment_pop[i-2], education_attainment_per[i]);
+            }
+
+            // Transpose the 2D arrays so that the rows are the data for each state
+            education_attainment_year_tran = transpose(education_attainment_year);
+
+            // Add Year and State Names to each row
+            for (let i = 0; i < states.length; i++) {
+                education_attainment_year_tran[i].unshift(year, states[i]);
+            }
+
+            return education_attainment_year_tran;
+        }
+
+        // Education Attainment Data from 2015-2021
+        function Education_Attainment_Data_2(education_attainment_pop, education_attainment_per, year) {
+
+            let education_attainment_year = [];
+
+            let education_attainment_pop_state = [];
+            let education_attainment_year_tran = [];
+        
+            // Divide percentage data by 100
+            for (let i = 0; i < education_attainment_per.length; i++) {
+
+                for (let j = 0; j < education_attainment_per[0].length; j++) {
+                    education_attainment_per[i][j] = education_attainment_per[i][j] / 100;
+                }
+            }
+
+            for (let i = education_attainment_per.length - 2; i < education_attainment_per.length; i++) {
+                education_attainment_pop_state = [];
+
+                for (let j = 0; j < states.length; j++) {
+                    education_attainment_pop_state.push(parseInt(education_attainment_per[i][j]*education_attainment_pop[2][j]));
+                }
+                education_attainment_pop.push(education_attainment_pop_state);
+            }
+
+            // Parse the data so education attainment population and percent data is in one array
+            education_attainment_year.push(education_attainment_pop[0], education_attainment_pop[1], education_attainment_per[0], education_attainment_pop[2]);
+
+            for (let i = 1; i < education_attainment_per.length; i++) {
+                education_attainment_year.push(education_attainment_pop[i+2], education_attainment_per[i]);
+            }
+
+            // Transpose the 2D arrays so that the rows are the data for each state
+            education_attainment_year_tran = transpose(education_attainment_year);
+
+            // Add Year and State Names to each row
+            for (let i = 0; i < states.length; i++) {
+                education_attainment_year_tran[i].unshift(year, states[i]);
+            }
+
+            return education_attainment_year_tran;
+        }
+
+        function EducationScore(array) {
+            let education_score = 0;
+            for (let i = 0; i < array.length; i++) {
+                education_score += (i - 1) * array[i];
+            }
+            return education_score;
+        }
+
+        function IncomeScore(array) {
+            let income_score = 0;
+            for (let i = 0; i < array.length - 2; i++) {
+                income_score += (12.5 + 25*i) * array[i];
+            }
+            income_score += 150*array[array.length-2] + 300*array[array.length-1]
+            return income_score;
+        }
+
+        //Return the transpose of a given matrix
+        function transpose(matrix) {
+            let matrix_tran = [];
+            let matrix_tran_row = [];
+
+            for (let i = 0; i < matrix[0].length; i++) {
+                matrix_tran_row = [];
+
+                for (let j = 0; j < matrix.length; j++) {
+                    matrix_tran_row.push(matrix[j][i]);
+                }
+                matrix_tran.push(matrix_tran_row);
+            }
+            return matrix_tran;
+        }
+
+        //Generate a Random Color
+        function rcolor(){
+            var rcolor = [Math.floor(Math.random()*256), Math.floor(Math.random()*256), Math.floor(Math.random()*256)];
+            return "rgb(" + rcolor[0] + "," + rcolor[1] + "," + rcolor[2] + ")";
+        }
+
+        function normalize(val, min, max){
+            let base = val - min;
+            let rng = max - min;
+            return base/rng
+        }
+
+        //Plot Map Data based on year and data index
+        //Used for map1svg
+        function mapdata(svg,darray,yindex,dindex){
+            svg.selectAll("*").remove();
+
+            //Get Data
+            mdata = [];
+            for(i=0; i<50; i++){
+                mdata.push(darray[yindex][i][dindex])
+            }
+
+            //Get Normalized Data 
+            norms = []
+            scl = d3.extent(mdata);
+
+            //Reduce top of scale to account for outliers
+            if(dindex < 4){
+                scl[1] -= 0.3*(scl[1]-scl[0]);
+            }
+
+            for(i=0;i<mdata.length;i++){
+                norms.push(normalize(mdata[i],scl[0],scl[1]));
+            }
+
+            //Yellow to Red Color Scale
+            const scolor = d3.scaleSequential(d3.interpolateYlOrRd);
+
+            // Load the world map data
+            d3.json("us_map.json").then(function(geo_json) {
+                // set up the projection and its mapping to the display
+                let projection = d3.geoEquirectangular()
+                    .fitSize([1000, 200], geo_json);
+
+                // create a SVG path generator
+                let generator = d3.geoPath()
+                    .projection(projection);
+                
+                // put it in a group
+                let plot = svg.append("g");
+
+                plot.attr('transform','scale(2)')
+
+                // define tooltip
+                const tooltip = d3.select(".tooltip");
+                let ttnames = ["Total Revenue per Student Membership","Current Expenditures per Student Membership","Daily Attendance per Student Membership","High School Graduation (18-24)","Education Score (25+)","Income Score"];
+
+                // Add the paths to the plot. The features key can hold 
+                // multiple path data which is iterated through in the 
+                // following code
+                plot.selectAll('paths')
+                    .data(geo_json.features)
+                    .enter()
+                    .append('path')
+                    .attr('d', generator)
+                    .attr('stroke', '#333')
+                    .attr('fill', (d,i) => scolor(norms[i]))
+                    .attr('stroke-width', 0.5)
+                    .on("mouseover", (event, d) => {
+                        tooltip.transition().duration(200).style("opacity", 1);
+                        let cstate = d.properties.name;
+                        let sindex = states.indexOf(cstate);
+                        let text = "State: " + cstate + "<br>"
+                                 + ttnames[dindex-2] + ": " + mdata[sindex].toFixed(2)
+                        tooltip.html(text)
+                            .style("left", (event.pageX + 10) + "px")
+                            .style("top", (event.pageY - 20) + "px");
+                    })
+                    .on("mouseout", () => tooltip.transition().duration(200)
+                                                .style("opacity", 0))
+                    .on("mousemove", (event) => {
+                        tooltip.style("left", (event.pageX + 10) + "px")
+                            .style("top", (event.pageY - 20) + "px");
+                    });
+            });
+        }
+
+        //Plot Map Data based on year and data index
+        //Used for map2svg
+        //Needed so tooltip will work correctly
+        function mapdata2(svg2,darray2,yindex,dindex){
+            svg2.selectAll("*").remove();
+
+            //Get Data
+            mdata2 = [];
+            for(i=0; i<50; i++){
+                mdata2.push(darray2[yindex][i][dindex])
+            }
+
+            //Get Normalized Data
+            norms2 = []
+            scl = d3.extent(mdata2);
+
+            //Reduce top of scale to account for outliers
+            if(dindex < 4){
+                scl[1] -= 0.3*(scl[1]-scl[0]);
+            }
+            
+            for(i=0;i<mdata2.length;i++){
+                norms2.push(normalize(mdata2[i],scl[0],scl[1]));
+            }
+
+            //Yellow to Red Color Scale
+            const scolor = d3.scaleSequential(d3.interpolateYlOrRd);
+
+            // Load the world map data
+            d3.json("us_map.json").then(function(geo_json) {
+                // set up the projection and its mapping to the display
+                let projection = d3.geoEquirectangular()
+                    .fitSize([1000, 200], geo_json);
+
+                // create a SVG path generator
+                let generator = d3.geoPath()
+                    .projection(projection);
+                
+                // put it in a group
+                let plot = svg2.append("g");
+
+                plot.attr('transform','scale(2)')
+
+                // define tooltip
+                const tooltip = d3.select(".tooltip");
+                let ttnames = ["Total Revenue per Student Membership","Current Expenditures per Student Membership","Daily Attendance per Student Membership","High School Graduation (18-24)","Education Score (25+)","Income Score"];
+
+
+                // Add the paths to the plot. The features key can hold 
+                // multiple path data which is iterated through in the 
+                // following code
+                plot.selectAll('paths')
+                    .data(geo_json.features)
+                    .enter()
+                    .append('path')
+                    .attr('d', generator)
+                    .attr('stroke', '#333')
+                    .attr('fill', (d,i) => scolor(norms2[i]))
+                    .attr('stroke-width', 0.5)
+                    .on("mouseover", (event, d) => {
+                        tooltip.transition().duration(200).style("opacity", 1);
+                        let cstate = d.properties.name;
+                        let sindex = states.indexOf(cstate);
+                        let text = "State: " + cstate + "<br>"
+                                 + ttnames[dindex-2] + ": " + mdata2[sindex].toFixed(2)
+                        tooltip.html(text)
+                            .style("left", (event.pageX + 10) + "px")
+                            .style("top", (event.pageY - 20) + "px");
+                    })
+                    .on("mouseout", () => tooltip.transition().duration(200)
+                                                .style("opacity", 0))
+                    .on("mousemove", (event) => {
+                        tooltip.style("left", (event.pageX + 10) + "px")
+                            .style("top", (event.pageY - 20) + "px");
+                    });
+            });
+        }
+
+        //Plot Parallel Coordinate Data based on year
+        //Used for pcsvg
+        function paracoord(svg, darray, keynames, yindex, width, height, scolors){
+            svg.selectAll("*").remove();
+            const tooltip = d3.select(".tooltip");
+
+            //Get Data from the year
+            var pdata = darray[yindex]
+
+            //Generate Scales
+            var y = {};
+            for (i=0;i<keynames.length;i++) {
+                name = keynames[i];
+                y[name] = d3.scaleLinear()
+                .domain( d3.extent(pdata, function(d) { return d[i+2]; }) )
+                .range([height, 0]);
+            }
+
+            // Build the X scale -> it find the best position for each Y axis
+            x = d3.scalePoint()
+                .range([0, width])
+                .padding(1)
+                .domain(keynames);
+
+            // The path function take a row of the data as input, and return x and y coordinates of the line to draw for this raw.
+            function path(d) {
+                return d3.line()(keynames.map(function(p,i) { return [x(p), y[p](d[i+2])]; }));
+            }
+
+            // Draw the lines
+            svg
+                .selectAll("myPath")
+                .data(pdata)
+                .enter().append("path")
+                .attr("d",  path)
+                .style("fill", "none")
+                .style("stroke", (d,i) => scolors[i])
+                .style("opacity", 0.5)
+                .attr("stroke-width", 2)
+                .on("mouseover", (event, d) => {
+                    tooltip.transition().duration(200).style("opacity", 1);
+                    let text = "State: " + d[1]
+                            + "<br>Total Revenue: " + d[2].toFixed(2)
+                            + "<br>Current Expenditures: " + d[3].toFixed(2)
+                            + "<br>Daily Attendance: " + d[4].toFixed(2)
+                            + "<br>High School Graduation: " + d[5].toFixed(2)
+                            + "<br>Education Score: " + d[6].toFixed(2)
+                            + "<br>Income Score: " + d[7].toFixed(2);
+                    tooltip.html(text)
+                        .style("left", (event.pageX + 10) + "px")
+                        .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", () => tooltip.transition().duration(200)
+											.style("opacity", 0))
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                           .style("top", (event.pageY - 20) + "px");
+                });;
+
+            // Draw the axis:
+            svg.selectAll("myAxis")
+                // For each dimension of the dataset I add a 'g' element:
+                .data(keynames).enter()
+                .append("g")
+                // I translate this element to its right position on the x axis
+                .attr("transform", function(d) { return "translate(" + x(d) + ")"; })
+                // And I build the axis with the call function
+                .each(function(d) { d3.select(this).call(d3.axisLeft().scale(y[d])); });
+
+            for(i = 0; i<6; i++){
+                let text = paranames[i];
+                let bx = x(keynames[i])
+                let by = -9
+                if(i<3){
+                    svg.append("text")
+                        .attr("transform", "translate(" + bx + " ," + by + ")")
+                        .style("text-anchor", "middle")
+                        .style("font-size", "12px")
+                        .text("per Student Membership");
+                    
+                    by = -21
+                    svg.append("text")
+                        .attr("transform", "translate(" + bx + " ," + by + ")")
+                        .style("text-anchor", "middle")
+                        .style("font-size", "12px")
+                        .text(text);
+                }
+                else{
+                    svg.append("text")
+                        .attr("transform", "translate(" + bx + " ," + by + ")")
+                        .style("text-anchor", "middle")
+                        .style("font-size", "12px")
+                        .text(text);
+                }
+            }
+        }
+
+        //Plot Feature Data over time based on year
+        //Used for lsvg
+        function plotline(svg, darray, keynames, sindex, width, height, lcolors){
+            svg.selectAll("*").remove();
+            const tooltip = d3.select(".tooltip");
+
+            //Get Data from the state
+            var ldata = d3.range(6).map(j =>
+                            [darray[0][sindex][j+2],
+                            darray[1][sindex][j+2],
+                            darray[2][sindex][j+2],
+                            darray[3][sindex][j+2],
+                            darray[4][sindex][j+2],
+                            darray[5][sindex][j+2],
+                            darray[6][sindex][j+2],
+                            darray[7][sindex][j+2],
+                            darray[8][sindex][j+2],
+                            darray[9][sindex][j+2],
+                            darray[10][sindex][j+2],
+                            darray[11][sindex][j+2]]);
+
+            var fvals = [];
+            for(i=0;i<6;i++){
+                fvals.push([]);
+                for(j=0;j<12;j++){
+                    for(k=0;k<50;k++){
+                        fvals[i].push(darray[j][k][i+2])
+                    }
+                }
+            }
+
+            //Generate Scales
+            var scales = [];
+            for (i=0;i<6;i++) {
+                scales.push(d3.extent(fvals[i]));
+            }
+
+            let ttnames = ["Total Revenue per Student Membership","Current Expenditures per Student Membership","Daily Attendance per Student Membership","High School Graduation (18-24)","Education Score (25+)","Income Score"];
+
+            var lnorms = d3.range(6).map(j =>
+                            [[normalize(ldata[j][0],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][1],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][2],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][3],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][4],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][5],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][6],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][7],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][8],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][9],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][10],scales[j][0],scales[j][1]),ttnames[j]],
+                            [normalize(ldata[j][11],scales[j][0],scales[j][1]),ttnames[j]]]);
+
+            // Build the X scale -> it find the best position for each Y axis
+            var xscale = d3.scalePoint()
+                .range([0, width])
+                .padding(1)
+                .domain(keynames);
+
+            var x = d3.scaleLinear()
+                .range([0, width])
+                .domain([-1,12])
+
+            svg.append("g")
+				.attr("transform", "translate(0," + height + ")")
+				.call(d3.axisBottom(xscale))
+
+            var y = d3.scaleLinear()
+                .range([height,0])
+                .domain([0,1]);
+
+            svg.append("g")
+                .attr("transform", "translate(76,0)")
+                .call(d3.axisLeft(y))
+
+            //Y Axis Label
+				svg.append("text")
+					.attr("transform", "rotate(-90)")
+					.attr("y", 10)
+					.attr("x",0 - (height / 2))
+					.attr("dy", "1em")
+					.style("text-anchor", "middle")
+					.text("Normalized Value");
+
+            // Draw the lines
+            svg
+                .selectAll("myPath")
+                .data(lnorms)
+                .enter().append("path")
+                .attr("d",  d3.line()
+                        .x(function(d,i) { return x(i) })
+                        .y(function(d,i) { return y(d[0]) }))
+                .style("fill", "none")
+                .style("stroke", (d,i) => lcolors[i])
+                .style("opacity", 0.5)
+                .attr("stroke-width", 2)
+                .on("mouseover", (event, d) => {
+                    tooltip.transition().duration(200).style("opacity", 1);
+                    let fname = d[0][1];
+                    let text = "Feature: " + fname;
+                            
+                    tooltip.html(text)
+                        .style("left", (event.pageX + 10) + "px")
+                        .style("top", (event.pageY - 20) + "px");
+                })
+                .on("mouseout", () => tooltip.transition().duration(200)
+                                            .style("opacity", 0))
+                .on("mousemove", (event) => {
+                    tooltip.style("left", (event.pageX + 10) + "px")
+                            .style("top", (event.pageY - 20) + "px");
+                });;
+
+            for(i=0;i<6;i++){
+                let ccolor = lcolors[i]
+                let text = ttnames[i];
+                let bx = 1200
+                let by = (i+1)*50
+
+                svg.append('circle')
+                    .attr('cx', bx)
+                    .attr('cy', by)
+                    .attr('r', 10)
+                    .attr('stroke', 'black')
+                    .attr('fill', ccolor);
+
+                bx += 20
+                by += 4
+
+                svg.append("text")
+                        .attr("transform", "translate(" + bx + " ," + by + ")")
+                        .style("text-anchor", "left")
+                        .style("font-size", "12px")
+                        .text(text);
+            }
+        }
+    </script>
