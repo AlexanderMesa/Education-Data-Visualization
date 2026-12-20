@@ -42,7 +42,7 @@ Steps to Run This Project: <br />
 If you have any questions, feel free to contact me at: amesa987@gmail.com
 
 References: <br />
-Unshift: https://www.w3schools.com/jsref/jsref_unshift.asp
+Unshift: https://www.w3schools.com/jsref/jsref_unshift.asp <br />
 Loading Multiple Files with Promise: http://learnjsdata.com/read_data.html <br />
 Concat Arrays: https://www.w3schools.com/jsref/jsref_concat_array.asp <br />
 Splice Array: https://www.w3schools.com/jsref/jsref_splice.asp#:~:text=The%20splice()%20method%20adds,method%20overwrites%20the%20original%20array <br />
