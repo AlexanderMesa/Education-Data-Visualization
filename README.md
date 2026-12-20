@@ -1,3 +1,5 @@
+Authors: Alexander Mesa, Emory Soper
+
 Databases: <br />
     Education Revenue from Common Core Data (CCD): https://nces.ed.gov/ccd/files.asp#Fiscal:1,LevelId:2,SchoolYearId:36,Page:1 <br />
     Education Attainment from United States Census Bureau: https://data.census.gov/table/ACSST1Y2023.S1501?q=state%20population%20by%20education <br />
